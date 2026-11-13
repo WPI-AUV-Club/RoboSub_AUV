@@ -31,6 +31,8 @@ class SensorNode(Node):
             10
         )
 
+        self.imu_frame = 'imu'
+
         self.i2c = busio.I2C(board.SCL, board.SDA, frequency=400000)
         self.bno = BNO08X_I2C(self.i2c)
 
@@ -57,6 +59,9 @@ class SensorNode(Node):
 
         quat_i, quat_j, quat_k, quat_real = self.bno.quaternion
         imu_data.orientation = Quaternion(x=quat_i, y=quat_j, z=quat_k, w=quat_real)
+
+        imu_data.header.stamp = self.get_clock().now().to_msg()
+        imu_data.header.frame_id = self.imu_frame
 
         # Magnetometer Data
         self.sensor_raw_publisher.publish(imu_data)

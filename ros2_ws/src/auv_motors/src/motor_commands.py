@@ -46,10 +46,9 @@ class MotorSpeedsNode(Node):
         pitch = msg.twist.angular.y
         roll = msg.twist.angular.x
         yaw = msg.twist.angular.z
-        lastTimestamp = msg.header.stamp
         
         # top left to bottom right for motors
-        motorSpeeds = [0]*8
+        motorSpeeds = [0.0]*8
         for i in range(4):
             motorSpeeds[i] += x
         for i in range(4):
@@ -90,7 +89,7 @@ class MotorSpeedsNode(Node):
         commanded_speeds.thruster5 = motorSpeeds[5]
         commanded_speeds.thruster6 = motorSpeeds[6]
         commanded_speeds.thruster7 = motorSpeeds[7]
-        commanded_speeds.header.stamp = lastTimestamp
+        commanded_speeds.header.stamp = self.get_clock().now().to_msg()
 
         self.motor_speeds_publisher.publish(commanded_speeds)
         return

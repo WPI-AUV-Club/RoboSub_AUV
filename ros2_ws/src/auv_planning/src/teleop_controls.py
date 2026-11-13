@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import rclpy
+from rclpy import time
 from rclpy.node import Node
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.callback_groups import ReentrantCallbackGroup
@@ -31,27 +32,49 @@ class ControlsNode(Node):
             10
         )
 
-    def handle_joy(self, msg: Joy):
-        header = msg.header   # timestamp in the header is the time the data is received from the joystick
-        axes = msg.axes       # float32[] the axes measurements from a joystick
-        buttons = msg.buttons # int32[] the buttons measurements from a joystick 
+        self.robot_frame = 'robot' # TODO: STANDARDIZE FRAMES
 
+
+    def handle_joy(self, msg: Joy):
         commanded_twist = TwistStamped()
-        commanded_twist.twist.linear.x = axes[1]
-        commanded_twist.twist.angular.z = axes[0]
+        commanded_twist.header.stamp = self.get_clock().now().to_msg()
+        commanded_twist.header.frame_id = self.robot_frame 
+
+        # Axes (-1 to 1)
+        # axes = msg.axes
+        l_stick_left = msg.axes[0]
+        l_stick_up = msg.axes[1]
+        r_stick_left = msg.axes[2]
+        r_stick_up = msg.axes[3]
+
+        # Buttons (0 or 1)
+        buttons = [float(x) for x in msg.buttons]
+        l_bumper = buttons[4]
+        r_bumper = buttons[5]
+        l_trigger = buttons[6]
+        r_trigger = buttons[7]
+
+        # Map controller to robot axes
+        commanded_twist.twist.linear.x = l_stick_up # forward
+        commanded_twist.twist.linear.y = r_stick_left # left
+        commanded_twist.twist.linear.z = r_trigger - l_trigger # up
+        commanded_twist.twist.angular.x = r_bumper - l_bumper # roll right
+        commanded_twist.twist.angular.y = r_stick_up # pitch down
+        commanded_twist.twist.angular.z = l_stick_left # yaw left
 
         self.publish_twist(commanded_twist)
-        return
+
 
     def publish_twist(self, msg: TwistStamped):
         self.twist_publisher.publish(msg)
-        return
+
 
 def main(args=None):
     rclpy.init(args=args)
     node = ControlsNode()
     executor = MultiThreadedExecutor()
     executor.add_node(node)
+    
     try:
         executor.spin()
     except KeyboardInterrupt:

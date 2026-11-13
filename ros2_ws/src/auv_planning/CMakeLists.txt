@@ -19,7 +19,7 @@ find_package(geometry_msgs REQUIRED)
 install(DIRECTORY
   #launch dir to be added later
   #stonefish may also be added here or in another container
-  src
+  src launch
   DESTINATION share/${PROJECT_NAME}/
 )
 
