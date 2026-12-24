@@ -28,7 +28,10 @@ RUN pip3 install --no-cache-dir --break-system-packages \
     Jetson.GPIO \
     simple-pid \
     adafruit-blinka \
-    adafruit-circuitpython-bno08x 
+    adafruit-circuitpython-bno08x \
+    
+    # Pressure sensor
+    "git+https://github.com/bluerobotics/ms5837-python@02996d71d2f08339b3d317b3f4da0a83781c706e" 
 
 # Set working directory
 WORKDIR /workspaces/RoboSub_AUV
