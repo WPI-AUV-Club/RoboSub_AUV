@@ -24,9 +24,10 @@ install(DIRECTORY
 
 install(PROGRAMS
   # TODO: add more nodes here
+  src/imu_node.py
   src/leak_sensor.py
-  src/sensor_filtering.py
-  src/sensor_node.py
+  src/pressure_node.py
+  src/sonar_node.py
   DESTINATION lib/auv_sensors
 )
 
