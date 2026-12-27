@@ -47,7 +47,7 @@ class IMUNode(Node):
         self.timer = self.create_timer(self.command_period, self.timer_callback)
 
     
-    #Callbacks
+    # Callbacks
     def timer_callback(self):
         # Imu Data
         imu_data = Imu()
